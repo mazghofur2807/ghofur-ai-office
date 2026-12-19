@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b4b">
+<link rel="manifest" href="manifest.webmanifest">
+<title>GHOFUR AI OFFICE</title>
+<style>
+:root{--navy:#142b4b;--blue:#244b78;--gold:#e7bd59;--bg:#f3f6fb;--ink:#17243a;--muted:#66758b;--line:#e3e9f1;--green:#14835b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#10233f,#244b78);color:white;padding:24px 18px 22px;border-radius:0 0 24px 24px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:#e7bd59;color:#142b4b;display:grid;place-items:center;font-weight:900;font-size:22px}
+h1{font-size:19px;margin:0;letter-spacing:.3px}header p{margin:4px 0 0;color:#d7e3f3;font-size:12px}
+main{max-width:850px;margin:auto;padding:16px}.welcome{font-weight:700;font-size:18px;margin:4px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat,.panel,.employee{background:white;border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:24px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+.section{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}.section h2{font-size:16px;margin:0}.section small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.employee{padding:13px}.emphead{display:flex;align-items:center;gap:9px}.emoji{width:38px;height:38px;border-radius:12px;background:#edf2f8;display:grid;place-items:center;font-size:20px}.employee b{font-size:13px;display:block}.employee small{font-size:11px;color:var(--muted)}button{border:0;border-radius:11px;padding:10px 12px;font-weight:700;background:var(--navy);color:white;cursor:pointer}.employee button{width:100%;margin-top:11px;font-size:12px;padding:9px}.secondary{background:#edf2f8;color:var(--navy)}.gold{background:var(--gold);color:#182b46}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;font:inherit;background:white;color:var(--ink)}textarea{min-height:100px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.task{display:flex;gap:9px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:18px;margin-top:3px}.task label{flex:1;font-size:13px}.task select{width:125px;padding:7px;font-size:11px}
+.links{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.links a{background:#edf2f8;color:var(--navy);text-decoration:none;padding:13px;border-radius:12px;font-weight:700;font-size:13px;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#142b4b;color:white;padding:10px 15px;border-radius:12px;display:none;max-width:90%;font-size:13px}
+@media(min-width:620px){.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">G</div><div><h1>GHOFUR AI OFFICE</h1><p>CREATIVE AGENCY • VIRTUAL WORKSPACE</p></div></div></header>
+<main>
+<div class="welcome">Selamat datang, Direktur GHOFUR 👋</div>
+<div class="stats">
+ <div class="stat"><b id="total">0</b><span>Total tugas</span></div>
+ <div class="stat"><b id="progress">0</b><span>Sedang dikerjakan</span></div>
+ <div class="stat"><b id="finished">0</b><span>Selesai</span></div>
+ <div class="stat"><b id="rate">0%</b><span>Penyelesaian</span></div>
+</div>
+<div class="section"><h2>Divisi & Karyawan AI</h2><small>10 departemen</small></div>
+<div class="grid" id="employees"></div>
+
+<div class="section"><h2>Perintah Direktur</h2><small>Generator brief</small></div>
+<div class="panel">
+ <label for="topic"><b>Topik konten</b></label>
+ <input id="topic" placeholder="Contoh: Komedi kehidupan sehari-hari">
+ <div style="height:10px"></div>
+ <label for="duration"><b>Durasi</b></label>
+ <select id="duration"><option>30 detik</option><option>15 detik</option><option>60 detik</option></select>
+ <div style="height:10px"></div>
+ <label for="platform"><b>Platform</b></label>
+ <select id="platform"><option>YouTube Shorts, Facebook Reels, TikTok</option><option>YouTube Shorts</option><option>Facebook Reels</option><option>TikTok</option></select>
+ <div class="actions"><button class="gold" onclick="makeBrief()">Buat perintah produksi</button><button class="secondary" onclick="copyBrief()">Salin brief</button></div>
+ <div style="height:12px"></div><textarea id="brief" placeholder="Brief produksi akan muncul di sini..." readonly></textarea>
+</div>
+
+<div class="section"><h2>Papan Tugas</h2><small>Disimpan di perangkat ini</small></div>
+<div class="panel">
+ <div style="display:flex;gap:8px"><input id="newtask" placeholder="Tulis tugas baru..."><button onclick="addTask()">Tambah</button></div>
+ <div id="tasks" style="margin-top:10px"></div>
+</div>
+
+<div class="section"><h2>Aplikasi produksi</h2><small>Akses cepat</small></div>
+<div class="links">
+ <a href="https://chatgpt.com/" target="_blank" rel="noopener">🤖 ChatGPT</a>
+ <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">🎬 Google Flow</a>
+ <a href="https://www.capcut.com/" target="_blank" rel="noopener">✂️ CapCut</a>
+ <a href="https://drive.google.com/" target="_blank" rel="noopener">📁 Google Drive</a>
+</div>
+<footer>GHOFUR AI OFFICE v1.0 • Alat bantu manajemen produksi. Karyawan AI dijalankan melalui layanan AI yang dibuka terpisah.</footer>
+</main><div id="toast"></div>
+<script>
+const staff=[
+["👑","Direktur Operasional","Mengatur alur dan target perusahaan","Mengatur operasional GHOFUR AI CREATIVE AGENCY. Susun pembagian tugas, prioritas, jadwal, dan laporan untuk seluruh divisi. Berikan hasil yang praktis dan terukur."],
+["💡","Manajer Kreatif","Ide dan konsep konten","Bertindak sebagai Manajer Kreatif GHOFUR AI. Buat 10 ide konten original yang menarik untuk YouTube Shorts, Facebook Reels, dan TikTok. Utamakan komedi kehidupan sehari-hari."],
+["🔎","Divisi Riset","Tren dan audiens","Bertindak sebagai analis riset konten. Buat riset ide, profil audiens, angle kreatif, dan daftar hal yang perlu diverifikasi. Jangan mengarang data tren."],
+["✍️","Penulis Naskah","Hook, dialog dan narasi","Bertindak sebagai penulis naskah. Buat skrip video sesuai topik, lengkap dengan hook 3 detik, dialog, narasi laki-laki AI, adegan, dan ending."],
+["🎨","Divisi Desain","Thumbnail dan visual","Bertindak sebagai desainer kreatif. Buat konsep thumbnail vertikal, palet warna, komposisi, dan prompt gambar. Pastikan teks singkat dan mudah dibaca."],
+["🎥","Divisi Produksi","Prompt video AI","Ubah naskah menjadi prompt video AI per adegan 8 detik. Jaga konsistensi karakter, pakaian, lokasi, gerakan, kamera, dan pencahayaan."],
+["✂️","Divisi Editing","Susun klip dan subtitle","Bertindak sebagai editor video. Buat urutan klip, timing, subtitle, voice-over, efek suara, transisi, dan pengaturan ekspor 9:16."],
+["📣","Divisi Marketing","Judul, caption dan SEO","Buat judul, deskripsi, caption, hashtag relevan, kata kunci, dan saran publikasi untuk YouTube Shorts, Facebook Reels, dan TikTok."],
+["📋","Divisi Administrasi","Jadwal dan dokumentasi","Buat jadwal produksi, checklist, pencatatan status, dan laporan kerja harian yang rapi."],
+["💰","Divisi Keuangan","Biaya dan pendapatan","Buat catatan biaya, pemasukan, dan ringkasan keuangan. Jangan mengarang transaksi; tandai data yang belum tersedia."]
+];
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function renderStaff(){document.getElementById('employees').innerHTML=staff.map((s,i)=>`<div class="employee"><div class="emphead"><div class="emoji">${s[0]}</div><div><b>${s[1]}</b><small>${s[2]}</small></div></div><button onclick="openStaff(${i})">Buka ruang kerja</button></div>`).join('')}
+function openStaff(i){let prompt=staff[i][3]+"\n\nLaporkan hasil dalam bahasa Indonesia dengan format yang mudah dipakai.";document.getElementById('brief').value=prompt;document.querySelector('.section h2').scrollIntoView({behavior:'smooth'});navigator.clipboard?.writeText(prompt).then(()=>toast("Instruksi karyawan disalin. Buka ChatGPT untuk menjalankannya.")).catch(()=>toast("Instruksi tampil di generator brief."))}
+function makeBrief(){let topic=document.getElementById('topic').value.trim()||'Komedi kehidupan sehari-hari';let duration=document.getElementById('duration').value;let platform=document.getElementById('platform').value;document.getElementById('brief').value=`PERINTAH DIREKTUR — GHOFUR AI CREATIVE AGENCY\nTopik: ${topic}\nDurasi: ${duration}\nPlatform: ${platform}\nFormat: Vertikal 9:16\nNarator: Laki-laki AI\n\nTugas seluruh divisi:\n1. Riset angle dan audiens.\n2. Buat hook kuat dan naskah original.\n3. Pecah menjadi adegan dan prompt video AI.\n4. Buat arahan voice-over, subtitle, dan editing.\n5. Siapkan judul, caption, dan hashtag.\n6. Berikan checklist pemeriksaan sebelum publikasi.\n\nHasil harus siap diproduksi melalui alat gratis yang tersedia. Jangan mengklaim video sudah dibuat atau diunggah sebelum benar-benar dilakukan.`;toast('Brief produksi berhasil dibuat')}
+function copyBrief(){let v=document.getElementById('brief').value;if(!v)return toast('Buat brief terlebih dahulu');navigator.clipboard.writeText(v).then(()=>toast('Brief disalin')).catch(()=>{document.getElementById('brief').select();toast('Pilih dan salin teks brief')})}
+let tasks=JSON.parse(localStorage.getItem('ghofurTasks')||'[]');
+function save(){localStorage.setItem('ghofurTasks',JSON.stringify(tasks));renderTasks()}
+function addTask(){let v=document.getElementById('newtask').value.trim();if(!v)return;tasks.push({name:v,status:'Ide'});document.getElementById('newtask').value='';save()}
+function setStatus(i,v){tasks[i].status=v;save()}
+function removeTask(i){tasks.splice(i,1);save()}
+function renderTasks(){document.getElementById('tasks').innerHTML=tasks.length?tasks.map((t,i)=>`<div class="task"><label>${esc(t.name)}</label><select onchange="setStatus(${i},this.value)">${['Ide','Naskah','Produksi','Editing','Review','Upload','Selesai'].map(x=>`<option ${t.status===x?'selected':''}>${x}</option>`).join('')}</select><button class="secondary" onclick="removeTask(${i})" aria-label="Hapus tugas">×</button></div>`).join(''):'<p style="color:#66758b;font-size:13px">Belum ada tugas. Tambahkan tugas produksi pertama.</p>';let total=tasks.length,done=tasks.filter(t=>t.status==='Selesai').length,prog=tasks.filter(t=>!['Ide','Selesai'].includes(t.status)).length;document.getElementById('total').textContent=total;document.getElementById('progress').textContent=prog;document.getElementById('finished').textContent=done;document.getElementById('rate').textContent=(total?Math.round(done/total*100):0)+'%'}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderStaff();renderTasks();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
